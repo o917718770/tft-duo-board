@@ -203,6 +203,15 @@ body>.tip-sheet{position:fixed;inset:0;z-index:50;background:rgba(30,20,60,.35);
 .tip-card .acts button{flex:1}
 [data-theme="dark"] .tip-card{background:#1e1b30;color:#ece9ff}
 [data-theme="dark"] .tip-card .traits span{background:#2a2542;color:#cfc6f5}
+/* ---------- 小視窗收起／展開 ---------- */
+.mini-bar{display:flex;align-items:center;gap:6px;margin:-2px 0 6px;padding:6px 8px;border-radius:12px;background:linear-gradient(120deg,rgba(255,214,240,.9),rgba(226,214,255,.9));font-size:12px;font-weight:600;color:#4a3d80}
+.mini-bar .sum{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini-bar button{padding:3px 10px;font-size:12px;white-space:nowrap}
+.mini.folded>*:not(.mini-bar){display:none!important}
+.mini.folded .mini-bar{margin:0}
+.mini-bar.ping{animation:ping .6s ease-in-out 3}
+@keyframes ping{0%,100%{box-shadow:0 0 0 0 rgba(236,72,153,0)}50%{box-shadow:0 0 0 4px rgba(236,72,153,.55)}}
+[data-theme="dark"] .mini-bar{background:linear-gradient(120deg,rgba(90,30,80,.9),rgba(60,40,120,.9));color:#ece9ff}
 /* ---------- 頁尾 ---------- */
 .site-foot{margin:18px auto 6px;max-width:860px;text-align:center;font-size:12px;line-height:1.7;color:var(--muted)}
 .site-foot a{color:inherit}
@@ -400,6 +409,7 @@ body{transition:background-color .3s,color .3s}
 
 <!-- 浮動小視窗的內容（平常隱藏） -->
 <div id="mini" class="mini hidden">
+  <div class="mini-bar"><span class="sum" id="miniSum">🎶 TFT 需求板</span><button id="miniFold" title="把小視窗縮成一條，不擋遊戲">➖ 收起</button></div>
   <div class="mini-status" id="miniStatus">尚未連線</div>
   <div id="miniConflict" class="conflict hidden"></div>
   <div id="miniVerWarn" class="conflict verwarn hidden"></div>
@@ -417,17 +427,22 @@ body{transition:background-color .3s,color .3s}
   <select id="miniPreset"><option value="">套用我的陣容…</option></select>
   <select id="miniTrait"><option value="">依羈絆篩選…</option></select>
   <div class="grid" id="miniPick"></div>
-  <div class="grid items" id="miniItems" style="margin-top:8px"></div>
+  <div class="mini-h">🧩 需要的零件</div>
+  <div class="grid items" id="miniItems"></div>
 </div>
 
 <script>
 // 版本號：改了程式就把這裡改大一點，跟隊友版本不同時會跳出提醒
-const APP_VERSION='1.3.2';
+const APP_VERSION='1.4.0';
 // 回報表單（Google 表單），網址後面會自動帶入版本號和瀏覽器
 const FEEDBACK_URL='https://docs.google.com/forms/d/e/1FAIpQLSfHPAUzWiya6KEZg47gA01T_soYQopz5ACbZ2_17qEzmp_bNA/viewform?usp=pp_url';
 const FB_VER='entry.931417662',FB_UA='entry.39233370';
 // 更新日誌：每次改版在最上面加一筆（版本號要跟 APP_VERSION 一樣），最新的放最前面
 const CHANGELOG=[
+  {v:'1.4.0',date:'2026-12-08',
+   added:['浮動小視窗新增「➖ 收起／➕ 展開」：收起後只留一條，不擋遊戲畫面，按一下就恢復',
+          '小視窗最上面會顯示隊友需要幾項、有沒有搶牌、有沒有零件可以拿；收起時隊友加新需求會閃一下提醒'],
+   changed:['小視窗最下面「加進我需要」的零件按鈕加上標題，不會跟「我有多的」搞混']},
   {v:'1.3.2',date:'2026-12-07',
    changed:['「需要的零件」移到英雄列表上面，不用捲到最下面才能加零件',
             '手機上零件按鈕改成一排四個，比較好點',
@@ -591,7 +606,8 @@ const $=id=>document.getElementById(id);
 const M={root:$('mini'),status:$('miniStatus'),theirs:$('miniTheirs'),mine:$('miniMine'),
   filter:$('miniFilter'),trait:$('miniTrait'),pick:$('miniPick'),items:$('miniItems'),clear:$('miniClear'),
   theirOffers:$('miniTheirOffers'),myOffers:$('miniMyOffers'),offerItems:$('miniOfferItems'),preset:$('miniPreset'),
-  conflict:$('miniConflict'),hideLocked:$('miniHideLocked'),verWarn:$('miniVerWarn')};
+  conflict:$('miniConflict'),hideLocked:$('miniHideLocked'),verWarn:$('miniVerWarn'),
+  bar:document.querySelector('#mini .mini-bar'),sum:$('miniSum'),fold:$('miniFold')};
 
 /* ---------- 頭像 ---------- */
 let VER='16.1.1';
@@ -886,6 +902,7 @@ function render(){
     if(c.length){el.textContent='⚠️ 你們在搶同一隻：'+c.join('、')+'，討論一下誰要';el.classList.remove('hidden')}
     else el.classList.add('hidden');
   });
+  renderMiniSum();
 }
 // 隊友的清單變了：英雄頭像上的 🤝 也要跟著更新
 let lastWantKey='';
@@ -1319,15 +1336,54 @@ $('pipBtn').onclick=async()=>{
   pipWin.document.title='TFT 需求板';
   pipWin.document.documentElement.dataset.theme=document.documentElement.dataset.theme;
   pipWin.document.body.style.padding='8px';
+  setFold(false);
   M.root.classList.remove('hidden');
   pipWin.document.body.appendChild(M.root);
   renderMiniPick();
   pipWin.addEventListener('pagehide',()=>{
     M.root.classList.add('hidden');
     document.body.appendChild(M.root);
-    pipWin=null;
+    pipWin=null;folded=false;M.root.classList.remove('folded');M.fold.textContent='➖ 收起';
   });
 };
+
+/* ---------- 小視窗收起／展開 ---------- */
+// 收起時只留最上面一條：顯示隊友需要幾項、有沒有搶牌；隊友加新需求時閃一下
+let folded=false,savedSize=null,lastTheirCount=0;
+function renderMiniSum(){
+  const need=theirs.filter(n=>!n.sent).reduce((a,n)=>a+(n.count||1),0);
+  const c=clashes().length;
+  const parts=[];
+  if(conn&&conn.open){
+    parts.push('🤝 隊友需要 '+need);
+    if(c)parts.push('⚠️ 搶牌 '+c);
+    const give=theirOffers.filter(o=>needsItem(mine,o.name)).length;
+    if(give)parts.push('🎁 可拿 '+give);
+  }else parts.push(code?'⏳ 等待連線…':'🎶 尚未連線');
+  M.sum.textContent=parts.join('｜');
+  if(folded&&need>lastTheirCount){   // 隊友多了新需求：閃一下
+    M.bar.classList.remove('ping');void M.bar.offsetWidth;M.bar.classList.add('ping');
+  }
+  lastTheirCount=need;
+}
+function setFold(v){
+  folded=v;
+  M.root.classList.toggle('folded',v);
+  M.fold.textContent=v?'➕ 展開':'➖ 收起';
+  M.fold.title=v?'恢復小視窗':'把小視窗縮成一條，不擋遊戲';
+  if(!pipWin)return;
+  try{
+    if(v){
+      savedSize=[pipWin.outerWidth,pipWin.outerHeight];
+      // 視窗高度縮到剛好放得下這一條（瀏覽器有最小尺寸，縮不到就維持最小）
+      const extra=pipWin.outerHeight-pipWin.innerHeight;
+      pipWin.resizeTo(pipWin.outerWidth,Math.ceil(M.bar.getBoundingClientRect().height)+16+extra);
+    }else if(savedSize){
+      pipWin.resizeTo(savedSize[0],savedSize[1]);
+    }
+  }catch(e){}   // 不能調整大小時，至少內容已經收起來了
+}
+M.fold.onclick=()=>setFold(!folded);
 
 /* ---------- 深色／淺色模式 ---------- */
 function applyTheme(t){
