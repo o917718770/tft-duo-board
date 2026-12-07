@@ -156,6 +156,29 @@ body>*:not(.deco){position:relative;z-index:1}
   100%{transform:translateY(-110vh) rotate(25deg);opacity:0}
 }
 @media(prefers-reduced-motion:reduce){.eq span,.deco span,.hero .spark{animation:none}.deco{display:none}}
+/* ---------- 更新日誌 ---------- */
+.fb-btn{border-radius:999px;padding:6px 14px;font-size:13px;white-space:nowrap;text-decoration:none;border:1px solid var(--line);background:#fff;color:#4a4570}
+[data-theme="dark"] .fb-btn{background:#26223b;color:#e3defa;border-color:#3a3458}
+.log-btn{position:relative;border-radius:999px;padding:6px 14px;font-size:13px;white-space:nowrap}
+.log-btn .dot{position:absolute;top:2px;right:4px;width:9px;height:9px;border-radius:50%;background:#f43f5e;box-shadow:0 0 0 2px #fff}
+.ver-link{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer;box-shadow:none}
+.ver-link:hover{transform:none;box-shadow:none}
+dialog.log{width:min(560px,92vw);max-height:80vh;border:0;border-radius:18px;padding:0;color:var(--text);background:#fff;box-shadow:0 20px 60px rgba(60,30,120,.35)}
+dialog.log::backdrop{background:rgba(30,20,60,.45);backdrop-filter:blur(2px)}
+.log-head{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:2px dashed var(--line);position:sticky;top:0;background:inherit}
+.log-head h2{margin:0;padding:0;border:0;font-size:17px}
+.log-body{padding:6px 18px 18px;overflow:auto;max-height:calc(80vh - 60px)}
+.log-ver{margin-top:14px}
+.log-ver h3{display:flex;align-items:baseline;gap:8px;margin:0 0 6px;font-size:15px}
+.log-ver h3 .date{font-size:12px;font-weight:400;color:var(--muted)}
+.log-ver h3 .cur{font-size:11px;font-weight:600;color:#fff;background:linear-gradient(135deg,var(--pink),var(--purple));border-radius:999px;padding:1px 8px}
+.log-ver h4{margin:8px 0 2px;font-size:13px;color:#7c5cd6}
+.log-ver ul{margin:0;padding-left:20px;font-size:13px;line-height:1.7}
+[data-theme="dark"] dialog.log{background:#1e1b30;color:#ece9ff}
+[data-theme="dark"] .log-head{border-bottom-color:#3a3458}
+[data-theme="dark"] .log-ver h4{color:#b8a5ff}
+[data-theme="dark"] .log-ver h3 .date{color:#a39fc4}
+[data-theme="dark"] .log-btn .dot{box-shadow:0 0 0 2px #26223b}
 /* ---------- 頁尾 ---------- */
 .site-foot{margin:18px auto 6px;max-width:860px;text-align:center;font-size:12px;line-height:1.7;color:var(--muted)}
 .site-foot a{color:inherit}
@@ -213,6 +236,8 @@ body{transition:background-color .3s,color .3s}
     <p>S19 ・ 一起上分，互相送牌 🎶 <span class="ver" id="verTag"></span></p>
   </div>
   <div class="spark">✨</div>
+  <a id="fbBtn" class="fb-btn" target="_blank" rel="noopener" title="遇到問題或有建議？填個表單告訴我">💬 回報問題</a>
+  <button id="logBtn" class="log-btn" title="看看這次更新了什麼">📝 更新日誌<span class="dot hidden" id="logDot"></span></button>
   <button id="themeBtn" class="theme-btn">🌙 深色模式</button>
 </header>
 
@@ -278,11 +303,17 @@ body{transition:background-color .3s,color .3s}
 </div>
 
 <footer class="site-foot">
-  <div>TFT 雙人需求板 <span id="footVer"></span> ・ 粉絲自製工具，非 Riot Games 官方作品</div>
+  <div>TFT 雙人需求板 <button class="ver-link" id="footVer" title="看更新日誌"></button> ・ 粉絲自製工具，非 Riot Games 官方作品</div>
   <div>TFT 雙人需求板依照 Riot Games「<a href="https://www.riotgames.com/en/legal" target="_blank" rel="noopener">Legal Jibber Jabber</a>」政策製作，並使用 Riot Games 擁有的素材。Riot Games 並未背書或贊助本專案。</div>
   <div class="en">TFT 雙人需求板 was created under Riot Games' "Legal Jibber Jabber" policy using assets owned by Riot Games. Riot Games does not endorse or sponsor this project.</div>
+  <div>遇到 bug 或有建議？<a id="fbLink" target="_blank" rel="noopener">💬 填寫回報表單</a>（會自動帶入版本號和瀏覽器）</div>
   <div>英雄、羈絆與解鎖資料整理自 op.gg、blitz.gg；頭像與裝備圖示來自 blitz.gg、op.gg、CommunityDragon。</div>
 </footer>
+
+<dialog class="log" id="logDlg">
+  <div class="log-head"><h2>📝 更新日誌</h2><button id="logClose" title="關閉">✕</button></div>
+  <div class="log-body" id="logBody"></div>
+</dialog>
 
 <!-- 浮動小視窗的內容（平常隱藏） -->
 <div id="mini" class="mini hidden">
@@ -308,7 +339,42 @@ body{transition:background-color .3s,color .3s}
 
 <script>
 // 版本號：改了程式就把這裡改大一點，跟隊友版本不同時會跳出提醒
-const APP_VERSION='1.1.0';
+const APP_VERSION='1.2.1';
+// 回報表單（Google 表單），網址後面會自動帶入版本號和瀏覽器
+const FEEDBACK_URL='https://docs.google.com/forms/d/e/1FAIpQLSfHPAUzWiya6KEZg47gA01T_soYQopz5ACbZ2_17qEzmp_bNA/viewform?usp=pp_url';
+const FB_VER='entry.931417662',FB_UA='entry.39233370';
+// 更新日誌：每次改版在最上面加一筆（版本號要跟 APP_VERSION 一樣），最新的放最前面
+const CHANGELOG=[
+  {v:'1.2.1',date:'2026-12-07',
+   added:['新增「💬 回報問題」：遇到 bug 或有建議可以直接填表單告訴作者，會自動帶入版本號和瀏覽器']},
+  {v:'1.2.0',date:'2026-12-07',
+   added:['新增「📝 更新日誌」：可以看到每一版更新了什麼；有新版本時按鈕上會出現小紅點'],
+   changed:['頁尾的版本號可以點，點了也會打開更新日誌']},
+  {v:'1.1.0',date:'2026-12-07',
+   added:['新增「📋 複製邀請連結」：隊友點開連結就直接加入房間，不用打代碼',
+          '在 Discord、臉書、LINE 貼網址時會顯示預覽卡片，並加上網站小圖示',
+          '頁尾加上 Riot Games「Legal Jibber Jabber」免責聲明和資料來源'],
+   changed:['版本不同的提醒改成「按 Ctrl+F5 重新整理網頁」','開房後的狀態列會提示可以複製邀請連結']},
+  {v:'1.0.0',date:'2026-12-07',
+   added:['第一個正式版本，放上網址公開使用',
+          '需求清單：我需要／隊友需要即時同步、數量、標記已送出',
+          '用名字或羈絆找英雄，選羈絆可以一次加入整個陣容',
+          '標出需要解鎖的 32 隻英雄，滑鼠移上去可以看解鎖條件，也可以隱藏',
+          '我有多的裝備：跟隊友缺的零件自動配對，說「我要」會顯示 ✋',
+          '搶牌提醒：兩個人想要同一隻英雄時跳出提醒',
+          '陣容預設：把常玩的陣容存起來，開局一鍵加入',
+          '浮動小視窗、深色模式',
+          '房間代碼：隨機建立 5 碼、自訂 6 碼；斷線自動重連、房主離開由隊友接手',
+          '版本檢查：跟隊友版本不同時會提醒'],
+   changed:['裝備零件拿掉鍋鏟和平底鍋（不能傳給隊友）'],
+   fixed:['隊友重新連線時，畫面會誤顯示「隊友已離線」',
+          '房主放著太久之後，隊友會加不進房間',
+          '重新整理後需求清單會消失',
+          '房主離開房間後，就回不到同一間房，只能開新房間',
+          '第三個人輸入同一組代碼時，會跟原本的隊友互踢',
+          '手動輸入不存在的 5 碼代碼也能開房，可能跟隨機代碼撞號']}
+];
+if(CHANGELOG[0].v!==APP_VERSION)console.warn('更新日誌最新一筆的版本號跟 APP_VERSION 不一樣，記得補上這次的更新內容');
 // 公開網址：用下載的檔案開時，邀請連結會用這個網址
 const SITE_URL='https://o917718770.github.io/tft-duo-board/';
 const RAW={
@@ -1121,6 +1187,63 @@ function applyTheme(t){
 }
 $('themeBtn').onclick=()=>applyTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');
 applyTheme(document.documentElement.dataset.theme||'light');
+/* ---------- 回報表單 ---------- */
+// 把瀏覽器資訊整理成好讀的一行，例如「Chrome 131 / Windows / 網址版 / 支援小視窗」
+function browserInfo(){
+  const ua=navigator.userAgent;let b='其他瀏覽器',m;
+  if((m=ua.match(/Edg\/(\d+)/)))b='Edge '+m[1];
+  else if((m=ua.match(/OPR\/(\d+)/)))b='Opera '+m[1];
+  else if((m=ua.match(/Firefox\/(\d+)/)))b='Firefox '+m[1];
+  else if((m=ua.match(/Chrome\/(\d+)/)))b='Chrome '+m[1];
+  else if((m=ua.match(/Version\/(\d+).*Safari/)))b='Safari '+m[1];
+  let os='其他系統';
+  if(/Windows/.test(ua))os='Windows';else if(/Android/.test(ua))os='Android';
+  else if(/iPhone|iPad|iPod/.test(ua))os='iOS';else if(/Mac OS X/.test(ua))os='macOS';else if(/Linux/.test(ua))os='Linux';
+  const src=/^https?:$/.test(location.protocol)?'網址版':'下載檔案';
+  const pip='documentPictureInPicture' in window?'支援小視窗':'不支援小視窗';
+  return [b,os,src,pip].join(' / ');
+}
+function feedbackUrl(){
+  return FEEDBACK_URL+'&'+FB_VER+'='+encodeURIComponent('v'+APP_VERSION)+'&'+FB_UA+'='+encodeURIComponent(browserInfo());
+}
+$('fbBtn').href=$('fbLink').href=feedbackUrl();
+
+/* ---------- 更新日誌 ---------- */
+function renderLog(){
+  const box=$('logBody');box.innerHTML='';
+  const groups=[['added','✨ 新功能'],['changed','🔧 調整'],['fixed','🐞 修正']];
+  CHANGELOG.forEach(e=>{
+    const sec=document.createElement('section');sec.className='log-ver';
+    const h=document.createElement('h3');h.textContent='v'+e.v;
+    const d=document.createElement('span');d.className='date';d.textContent=e.date;h.appendChild(d);
+    if(e.v===APP_VERSION){const c=document.createElement('span');c.className='cur';c.textContent='目前版本';h.appendChild(c)}
+    sec.appendChild(h);
+    groups.forEach(([k,label])=>{
+      if(!e[k]||!e[k].length)return;
+      const h4=document.createElement('h4');h4.textContent=label;sec.appendChild(h4);
+      const ul=document.createElement('ul');
+      e[k].forEach(t=>{const li=document.createElement('li');li.textContent=t;ul.appendChild(li)});
+      sec.appendChild(ul);
+    });
+    box.appendChild(sec);
+  });
+}
+// 小紅點：這個版本還沒看過更新日誌時顯示
+function seenVer(){try{return localStorage.getItem('tftSeenVersion')}catch(e){return null}}
+function openLog(){
+  renderLog();
+  const dlg=$('logDlg');
+  if(dlg.showModal)dlg.showModal();else dlg.setAttribute('open','');
+  try{localStorage.setItem('tftSeenVersion',APP_VERSION)}catch(e){}
+  $('logDot').classList.add('hidden');
+}
+function closeLog(){const dlg=$('logDlg');if(dlg.close)dlg.close();else dlg.removeAttribute('open')}
+$('logBtn').onclick=openLog;
+$('footVer').onclick=openLog;
+$('logClose').onclick=closeLog;
+$('logDlg').addEventListener('click',e=>{if(e.target===$('logDlg'))closeLog()});   // 點視窗外面關閉
+if(seenVer()!==APP_VERSION)$('logDot').classList.remove('hidden');
+
 /* ---------- 其他按鈕 ---------- */
 $('filter').oninput=renderRoster;
 $('filter').onkeydown=e=>{
