@@ -189,6 +189,20 @@ dialog.log::backdrop{background:rgba(30,20,60,.45);backdrop-filter:blur(2px)}
 .iab{display:flex;align-items:flex-start;gap:8px;margin-bottom:12px;padding:10px 14px;border-radius:14px;background:#fff5dc;color:#8a5a00;border:1px solid #f5d48a;font-size:13px;line-height:1.6}
 .iab button{margin-left:auto;padding:2px 8px;font-size:12px}
 [data-theme="dark"] .iab{background:#3a2f14;color:#ffd479;border-color:#5c4a1a}
+/* ---------- 長按英雄的資訊卡（手機） ---------- */
+.tile{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+/* body> 是為了蓋過裝飾用的 body>*:not(.deco){position:relative} */
+body>.tip-sheet{position:fixed;inset:0;z-index:50;background:rgba(30,20,60,.35);display:flex;align-items:flex-end;justify-content:center}
+.tip-card{width:min(520px,100%);background:#fff;color:var(--text);border-radius:18px 18px 0 0;padding:16px 18px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px rgba(60,30,120,.25)}
+.tip-card .tt{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:700}
+.tip-card .cost{font-size:12px;font-weight:600;color:#fff;border-radius:999px;padding:1px 8px}
+.tip-card .traits{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.tip-card .traits span{font-size:12px;padding:3px 9px;border-radius:999px;background:#f1ecff;color:#5b4b8a}
+.tip-card .line{font-size:13px;line-height:1.6;margin:4px 0}
+.tip-card .acts{display:flex;gap:8px;margin-top:12px}
+.tip-card .acts button{flex:1}
+[data-theme="dark"] .tip-card{background:#1e1b30;color:#ece9ff}
+[data-theme="dark"] .tip-card .traits span{background:#2a2542;color:#cfc6f5}
 /* ---------- 頁尾 ---------- */
 .site-foot{margin:18px auto 6px;max-width:860px;text-align:center;font-size:12px;line-height:1.7;color:var(--muted)}
 .site-foot a{color:inherit}
@@ -231,6 +245,49 @@ body{transition:background-color .3s,color .3s}
 [data-theme="dark"] .hero h1{background:linear-gradient(90deg,#f9a8d4,#c4b5fd,#93c5fd);-webkit-background-clip:text;background-clip:text}
 [data-theme="dark"] .hero p{color:#c9bff0}
 [data-theme="dark"] .deco span{filter:brightness(1.2)}
+
+/* ---------- 手機版 ---------- */
+@media (max-width:640px){
+  body{padding:10px 10px calc(90px + env(safe-area-inset-bottom))}   /* 底部留空間，不被瀏覽器工具列擋住 */
+  /* 標題列：標題自己一行，按鈕排到下一行 */
+  .hero{flex-wrap:wrap;gap:10px 12px;padding:12px 14px;border-radius:16px}
+  .hero>div:nth-child(2){flex:1 1 calc(100% - 50px);min-width:0}
+  .hero h1{font-size:20px;white-space:nowrap}
+  .hero p{font-size:12px}
+  .hero .spark{display:none}
+  .eq{height:24px}
+  .eq span{width:4px}
+  .hero .fb-btn,.hero .log-btn,.hero .theme-btn{flex:1 1 0;margin:0;padding:7px 6px;font-size:12px;text-align:center}
+  /* 房間控制：輸入框一整行，按鈕兩個一排 */
+  .ctrl{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .ctrl #codeInput{grid-column:1/-1;order:-2;width:100%}
+  .ctrl .codehint{grid-column:1/-1;order:-1;margin-top:-4px}
+  .ctrl button{width:100%;padding:9px 6px;font-size:14px}
+  .ctrl #pipBtn{grid-column:1/-1}
+  #status{font-size:13px}
+  /* iPhone 點輸入框時，字小於 16px 會自動放大畫面 */
+  input,select,textarea,#importBox textarea{font-size:16px!important}
+  .panel{padding:12px;border-radius:14px}
+  h2{font-size:15px}
+  h2 .tag{display:block;margin:2px 0 0}
+  .row{gap:6px}
+  .tile{width:calc((100% - 18px)/4)}
+  .preset-tools button{flex:1}
+  .panel .row:not(.ctrl)>button{flex:1;font-size:13px;padding:8px 6px}
+  /* 零件一排四個，圖示在上、字在下 */
+  .item-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+  .item-grid button{flex-direction:column;justify-content:center;gap:2px!important;padding:6px 2px;font-size:12px}
+  /* 效能：手機上關掉毛玻璃和固定背景，捲動比較順 */
+  .panel{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(255,255,255,.94)}
+  [data-theme="dark"] .panel{background:rgba(30,27,48,.97)}
+  body,[data-theme="dark"] body{background-attachment:scroll}
+  .site-foot{font-size:11px}
+}
+/* 觸控螢幕沒有滑鼠移上去的狀態，避免點完按鈕一直浮起來 */
+@media (hover:none){
+  button:hover,.tile:hover{transform:none}
+  button:not(.primary):hover{box-shadow:none}
+}
 </style>
 </head>
 <body>
@@ -257,7 +314,7 @@ body{transition:background-color .3s,color .3s}
 </div>
 
 <div class="panel">
-  <div class="row">
+  <div class="row ctrl">
     <button class="primary" id="hostBtn">建立房間</button>
     <input id="codeInput" placeholder="輸入房間代碼" size="10" maxlength="6" autocomplete="off">
     <span class="codehint">自行創立房間代碼請輸入六碼</span>
@@ -290,7 +347,7 @@ body{transition:background-color .3s,color .3s}
   <div class="panel">
     <h2>🎁 我有多的裝備 <span class="tag">隊友說要的話會顯示 ✋</span></h2>
     <div class="list" id="myOffers"></div>
-    <div class="grid offer-items" id="offerItems" style="margin-top:8px"></div>
+    <div class="grid offer-items item-grid" id="offerItems" style="margin-top:8px"></div>
     <div class="row" style="margin-top:8px"><button id="clearOffers">清空</button></div>
   </div>
   <div class="panel theirs">
@@ -316,14 +373,14 @@ body{transition:background-color .3s,color .3s}
     <div class="row" style="margin-top:6px"><button class="primary" id="importDo">匯入</button><button id="importCancel">取消</button></div>
   </div>
   <div class="preset-hint">💡 陣容存在這個瀏覽器裡。換瀏覽器、用無痕視窗，或從 Discord／LINE 點連結打開時可能會看不到，可以用「匯出／匯入」搬過去。</div>
+  <h3>🧩 需要的零件 <span class="tag">點一下加進「我需要」</span></h3>
+  <div class="grid item-grid" id="items"></div>
   <h3>🔍 找英雄</h3>
-  <input id="filter" placeholder="搜尋角色或羈絆（Enter 加入第一個符合名字的角色）" style="width:100%">
-  <label class="opt"><input type="checkbox" id="hideLocked">隱藏需要解鎖的英雄 🔒（頭像左上角 🔒 = 要先解鎖，滑鼠移上去看條件；🤝 = 隊友也要）</label>
+  <input id="filter" placeholder="搜尋英雄或羈絆（按 Enter 加入）" style="width:100%">
+  <label class="opt"><input type="checkbox" id="hideLocked">隱藏需要解鎖的英雄 🔒（頭像左上角 🔒 = 要先解鎖，滑鼠移上去或手機長按頭像看條件；🤝 = 隊友也要）</label>
   <div class="chips" id="traits"></div>
   <button class="primary hidden" id="addAllBtn"></button>
   <div id="roster"><div class="empty" style="margin-top:8px">載入中…</div></div>
-  <h3>裝備零件</h3>
-  <div class="grid" id="items"></div>
 </div>
 
 <footer class="site-foot">
@@ -333,6 +390,8 @@ body{transition:background-color .3s,color .3s}
   <div>遇到 bug 或有建議？<a id="fbLink" target="_blank" rel="noopener">💬 填寫回報表單</a>（會自動帶入版本號和瀏覽器）</div>
   <div>英雄、羈絆與解鎖資料整理自 op.gg、blitz.gg；頭像與裝備圖示來自 blitz.gg、op.gg、CommunityDragon。</div>
 </footer>
+
+<div class="tip-sheet hidden" id="tipSheet"><div class="tip-card" id="tipCard"></div></div>
 
 <dialog class="log" id="logDlg">
   <div class="log-head"><h2>📝 更新日誌</h2><button id="logClose" title="關閉">✕</button></div>
@@ -363,12 +422,24 @@ body{transition:background-color .3s,color .3s}
 
 <script>
 // 版本號：改了程式就把這裡改大一點，跟隊友版本不同時會跳出提醒
-const APP_VERSION='1.3.0';
+const APP_VERSION='1.3.2';
 // 回報表單（Google 表單），網址後面會自動帶入版本號和瀏覽器
 const FEEDBACK_URL='https://docs.google.com/forms/d/e/1FAIpQLSfHPAUzWiya6KEZg47gA01T_soYQopz5ACbZ2_17qEzmp_bNA/viewform?usp=pp_url';
 const FB_VER='entry.931417662',FB_UA='entry.39233370';
 // 更新日誌：每次改版在最上面加一筆（版本號要跟 APP_VERSION 一樣），最新的放最前面
 const CHANGELOG=[
+  {v:'1.3.2',date:'2026-12-07',
+   changed:['「需要的零件」移到英雄列表上面，不用捲到最下面才能加零件',
+            '手機上零件按鈕改成一排四個，比較好點',
+            '手機版關掉部分特效、減少重複繪製，捲動和操作比較順',
+            '手機上長按英雄頭像，會跳出資訊卡：羈絆、解鎖條件、隊友要不要，也可以直接加入'],
+   fixed:['巨人腰帶的圖示沒有顯示']},
+  {v:'1.3.1',date:'2026-12-07',
+   changed:['手機版介面調整：標題列、房間按鈕重新排版，英雄頭像一排四個',
+            '瀏覽器不支援浮動小視窗時（例如手機），直接隱藏這個按鈕'],
+   fixed:['手機上標題被擠成直的一排，「深色模式」按鈕跑到畫面外',
+          'iPhone 點輸入框時畫面會自動放大',
+          '手機點完按鈕後，按鈕會一直停在浮起來的樣子']},
   {v:'1.3.0',date:'2026-12-07',
    added:['新增「📤 匯出陣容／📥 匯入陣容」：把陣容變成一串文字，換瀏覽器、換裝置或分享給朋友都能用',
           '在 Discord、LINE 等 App 的內建瀏覽器打開時，會提醒改用 Chrome 或 Edge'],
@@ -502,7 +573,7 @@ const ITEM_BASE='https://raw.communitydragon.org/latest/game/assets/maps/particl
 const ITEMS=[
   ['暴風之劍','bf_sword'],['反曲弓','recurve_bow'],['巨型魔棒','needlessly_large_rod'],
   ['女神之淚','tear_of_the_goddess'],['鎖子甲','chain_vest'],['負極斗篷','negatron_cloak'],
-  ['巨人腰帶','giants_belt'],['格鬥手套','sparring_gloves']
+  ['巨人腰帶','gaints_belt']   /* CommunityDragon 上的檔名本身拼成 gaints */,['格鬥手套','sparring_gloves']
 ];
 // 鍋鏟、平底鍋不能傳給隊友，所以不列出來
 const ITEM_NAMES=new Set(ITEMS.map(x=>x[0]));
@@ -817,7 +888,14 @@ function render(){
   });
 }
 // 隊友的清單變了：英雄頭像上的 🤝 也要跟著更新
-function theirsChanged(){render();renderRoster();renderMiniPick()}
+let lastWantKey='';
+function theirsChanged(){
+  render();
+  // 英雄頭像上的 🤝 只跟「隊友想要哪些英雄」有關，沒變就不用重畫整個英雄列表
+  const key=theirs.filter(n=>n.type==='champ'&&!n.sent).map(n=>n.name).sort().join('|');
+  if(key===lastWantKey)return;
+  lastWantKey=key;renderRoster();renderMiniPick();
+}
 
 /* ---------- 角色選擇 ---------- */
 // f：搜尋文字（比對英雄名或羈絆名），t：指定羈絆
@@ -856,9 +934,52 @@ function tile(m,small){
   b.title=tip.join('\n');
   b.appendChild(avatar(m.key,m.name,small?32:48,COLOR[m.cost]));
   const t=document.createElement('span');t.textContent=m.name;b.appendChild(t);
-  b.onclick=()=>addNeed(m.name,'champ',m.cost,m.key);
+  b.onclick=()=>{if(b._lp){b._lp=false;return}addNeed(m.name,'champ',m.cost,m.key)};
+  attachLongPress(b,m);
   return b;
 }
+/* 手機沒有「滑鼠移上去」，改成長按頭像顯示資訊卡（羈絆、解鎖條件、隊友要不要） */
+const LONG_PRESS_MS=450;
+function attachLongPress(el,m){
+  let timer=null,sx=0,sy=0;
+  el.addEventListener('touchstart',e=>{
+    el._lp=false;const t=e.touches[0];sx=t.clientX;sy=t.clientY;
+    timer=setTimeout(()=>{el._lp=true;showTip(m);if(navigator.vibrate)navigator.vibrate(15)},LONG_PRESS_MS);
+  },{passive:true});
+  el.addEventListener('touchmove',e=>{   // 手指移動（在捲動）就不算長按
+    const t=e.touches[0];if(Math.abs(t.clientX-sx)>10||Math.abs(t.clientY-sy)>10)clearTimeout(timer);
+  },{passive:true});
+  el.addEventListener('touchend',e=>{clearTimeout(timer);if(el._lp)e.preventDefault()});   // 長按後放開，不要觸發「加入」
+  el.addEventListener('touchcancel',()=>clearTimeout(timer));
+  el.addEventListener('contextmenu',e=>e.preventDefault());
+}
+function showTip(m){
+  const card=$('tipCard');card.innerHTML='';
+  const tt=document.createElement('div');tt.className='tt';
+  tt.appendChild(avatar(m.key,m.name,40,COLOR[m.cost]));
+  const nm=document.createElement('span');nm.textContent=m.name;tt.appendChild(nm);
+  const c=document.createElement('span');c.className='cost';c.style.background=COLOR[m.cost];c.textContent=m.cost+' 費';tt.appendChild(c);
+  card.appendChild(tt);
+  const tr=document.createElement('div');tr.className='traits';
+  m.traits.forEach(x=>{const sp=document.createElement('span');sp.textContent=x;tr.appendChild(sp)});
+  card.appendChild(tr);
+  const line=t=>{const d=document.createElement('div');d.className='line';d.textContent=t;card.appendChild(d)};
+  if(m.lock==='yes')line('🔒 要先解鎖：'+m.how);
+  else if(m.lock==='maybe')line('🔒? 可能要先解鎖：'+m.how);
+  else line('🛒 商店直接買得到');
+  if(wants(theirs,m.name))line('🤝 隊友也想要這隻');
+  const mineN=mine.find(n=>n.name===m.name&&!n.sent);
+  if(mineN)line('🙋 已經在「我需要」裡（×'+(mineN.count||1)+'）');
+  const acts=document.createElement('div');acts.className='acts';
+  const add=document.createElement('button');add.className='primary';add.textContent='➕ 加入我需要';
+  add.onclick=()=>{addNeed(m.name,'champ',m.cost,m.key);hideTip()};
+  const close=document.createElement('button');close.textContent='關閉';close.onclick=hideTip;
+  acts.appendChild(add);acts.appendChild(close);card.appendChild(acts);
+  $('tipSheet').classList.remove('hidden');
+}
+function hideTip(){$('tipSheet').classList.add('hidden')}
+$('tipSheet').addEventListener('click',e=>{if(e.target===$('tipSheet'))hideTip()});   // 點外面關閉
+
 function renderTraitChips(){
   const box=$('traits');box.innerHTML='';
   TRAIT_LIST.forEach(t=>{
@@ -1184,6 +1305,8 @@ window.addEventListener('pagehide',()=>{
 });
 
 /* ---------- 浮動小視窗 ---------- */
+// 不支援的瀏覽器（手機、Firefox、Safari）直接把按鈕藏起來
+if(!('documentPictureInPicture' in window))$('pipBtn').classList.add('hidden');
 $('pipBtn').onclick=async()=>{
   if(!('documentPictureInPicture' in window)){
     alert('你的瀏覽器不支援浮動小視窗，請改用最新版 Chrome 或 Edge。');return;
