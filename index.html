@@ -10,6 +10,21 @@ try{
 }catch(e){}
 </script>
 <title>TFT 雙人需求板 S19</title>
+<meta name="description" content="聯盟戰棋 S19 雙人作戰小工具：跟隊友即時同步需要的英雄和裝備、多的零件自動配對、搶牌提醒、浮動小視窗。免下載，用瀏覽器打開就能用。">
+<meta name="theme-color" content="#8b5cf6">
+<!-- 分享連結時的預覽卡片（Discord、臉書、LINE 等） -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="TFT 雙人需求板">
+<meta property="og:title" content="TFT 雙人需求板 S19">
+<meta property="og:description" content="跟隊友即時同步需求、自動配對多的裝備、搶牌提醒、浮動小視窗疊在遊戲上。免下載，打開就能用。">
+<meta property="og:url" content="https://o917718770.github.io/tft-duo-board/">
+<meta property="og:image" content="https://o917718770.github.io/tft-duo-board/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="zh_TW">
+<meta name="twitter:card" content="summary_large_image">
+<!-- 網站小圖示 -->
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='1' x2='0' y2='0'%3E%3Cstop offset='0' stop-color='%23ec4899'/%3E%3Cstop offset='1' stop-color='%238b5cf6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='%23f3edff'/%3E%3Cg fill='url(%23g)'%3E%3Crect x='9' y='34' width='8' height='20' rx='4'/%3E%3Crect x='21' y='14' width='8' height='40' rx='4'/%3E%3Crect x='33' y='24' width='8' height='30' rx='4'/%3E%3Crect x='45' y='8' width='8' height='46' rx='4'/%3E%3C/g%3E%3C/svg%3E">
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <style>
 *{box-sizing:border-box}
@@ -141,6 +156,11 @@ body>*:not(.deco){position:relative;z-index:1}
   100%{transform:translateY(-110vh) rotate(25deg);opacity:0}
 }
 @media(prefers-reduced-motion:reduce){.eq span,.deco span,.hero .spark{animation:none}.deco{display:none}}
+/* ---------- 頁尾 ---------- */
+.site-foot{margin:18px auto 6px;max-width:860px;text-align:center;font-size:12px;line-height:1.7;color:var(--muted)}
+.site-foot a{color:inherit}
+.site-foot .en{opacity:.8}
+[data-theme="dark"] .site-foot{color:#a39fc4}
 /* ---------- 切換按鈕 ---------- */
 .theme-btn{border-radius:999px;padding:6px 14px;font-size:13px;white-space:nowrap}
 .hero .spark{margin-left:auto}
@@ -202,6 +222,7 @@ body{transition:background-color .3s,color .3s}
     <input id="codeInput" placeholder="輸入房間代碼" size="10" maxlength="6" autocomplete="off">
     <span class="codehint">自行創立房間代碼請輸入六碼</span>
     <button id="joinBtn">加入</button>
+    <button id="inviteBtn" title="複製一個連結，隊友點開就會直接加入這間房">📋 複製邀請連結</button>
     <button id="leaveBtn">離開房間</button>
     <button id="pipBtn">🪟 浮動小視窗</button>
   </div>
@@ -256,6 +277,13 @@ body{transition:background-color .3s,color .3s}
   <div class="grid" id="items"></div>
 </div>
 
+<footer class="site-foot">
+  <div>TFT 雙人需求板 <span id="footVer"></span> ・ 粉絲自製工具，非 Riot Games 官方作品</div>
+  <div>TFT 雙人需求板依照 Riot Games「<a href="https://www.riotgames.com/en/legal" target="_blank" rel="noopener">Legal Jibber Jabber</a>」政策製作，並使用 Riot Games 擁有的素材。Riot Games 並未背書或贊助本專案。</div>
+  <div class="en">TFT 雙人需求板 was created under Riot Games' "Legal Jibber Jabber" policy using assets owned by Riot Games. Riot Games does not endorse or sponsor this project.</div>
+  <div>英雄、羈絆與解鎖資料整理自 op.gg、blitz.gg；頭像與裝備圖示來自 blitz.gg、op.gg、CommunityDragon。</div>
+</footer>
+
 <!-- 浮動小視窗的內容（平常隱藏） -->
 <div id="mini" class="mini hidden">
   <div class="mini-status" id="miniStatus">尚未連線</div>
@@ -280,7 +308,9 @@ body{transition:background-color .3s,color .3s}
 
 <script>
 // 版本號：改了程式就把這裡改大一點，跟隊友版本不同時會跳出提醒
-const APP_VERSION='1.0.0';
+const APP_VERSION='1.1.0';
+// 公開網址：用下載的檔案開時，邀請連結會用這個網址
+const SITE_URL='https://o917718770.github.io/tft-duo-board/';
 const RAW={
   1:'伊莉絲|Elise,吶兒|Gnar,卡特蓮娜|Katarina,慨影|Kayn,凱能|Kennen,柯布柯|Kobuko,莉莉亞|Lillia,妮可|Neeko,歐拉夫|Olaf,賽特|Sett,塔里克|Taric,法洛士|Varus,尤娜拉|Yunara,希格斯|Ziggs,柔依|Zoe',
   2:'安妮|Annie,艾希|Ashe,卡蜜兒|Camille,伊澤瑞爾|Ezreal,古拉格斯|Gragas,伊羅旖|Illaoi,賈克斯|Jax,卡爾瑟斯|Karthus,路西恩|Lucian,露璐|Lulu,拉克絲|Lux,納瑟斯|Nasus,姬亞娜|Qiyana,睿娜妲|Renata,雷尼克頓|Renekton,煞蜜拉|Samira,瑟菈紛|Seraphine,崔絲塔娜|Tristana',
@@ -802,7 +832,7 @@ let peerVer;
 function setPeerVer(v){peerVer=v;renderVer()}
 function renderVer(){
   const show=peerVer!==undefined&&peerVer!==APP_VERSION;
-  const msg=show?'⚠️ 版本不同：你是 v'+APP_VERSION+'，隊友是 '+(peerVer?'v'+peerVer:'舊版（沒有版本號）')+'。有些功能可能對不上，建議兩個人都換成同一份最新的檔案':'';
+  const msg=show?'⚠️ 版本不同：你是 v'+APP_VERSION+'，隊友是 '+(peerVer?'v'+peerVer:'舊版（沒有版本號）')+'。有些功能可能對不上，建議兩個人都按 Ctrl+F5 重新整理網頁，讓版本號一樣':'';
   [$('verWarn'),M.verWarn].forEach(el=>{el.textContent=msg;el.classList.toggle('hidden',!show)});
 }
 const pending=new Set();       // 房主這邊還沒打招呼完成的連線
@@ -917,7 +947,7 @@ function tryHost(isNew){
   p.on('open',()=>{
     if(peer!==p)return;
     attempts=0;rememberRoom(code);
-    status('房間代碼：'+code+'　等待隊友加入');
+    status('房間代碼：'+code+'　等待隊友加入（可以按「📋 複製邀請連結」傳給隊友）');
   });
   p.on('connection',c=>{if(peer===p)handleIncoming(c)});
   p.on('error',e=>{
@@ -1023,6 +1053,24 @@ $('joinBtn').onclick=()=>{
   enterRoom(c);
 };
 $('codeInput').onkeydown=e=>{if(e.key==='Enter')$('joinBtn').click()};
+/* 邀請連結：網址後面加 ?room=代碼，隊友點開就直接加入 */
+function inviteUrl(c){
+  const base=/^https?:$/.test(location.protocol)?location.href.split(/[?#]/)[0]:SITE_URL;
+  return base+'?room='+encodeURIComponent(c);
+}
+$('inviteBtn').onclick=async()=>{
+  if(!code){note('先建立或加入一個房間，才會有邀請連結');return}
+  const url=inviteUrl(code);
+  let ok=false;
+  try{await navigator.clipboard.writeText(url);ok=true}catch(e){}
+  if(!ok){   // 有些環境不能用剪貼簿 API，改用舊方法
+    const t=document.createElement('textarea');t.value=url;t.style.position='fixed';t.style.opacity='0';
+    document.body.appendChild(t);t.select();
+    try{ok=document.execCommand('copy')}catch(e){}
+    t.remove();
+  }
+  note(ok?'✅ 已複製邀請連結，貼給隊友就好：'+url:'複製失敗，請手動複製這個連結：'+url);
+};
 $('leaveBtn').onclick=()=>{
   if(!code&&!peer){status('尚未連線');return}
   const old=code;
@@ -1132,17 +1180,26 @@ M.preset.onchange=()=>{
 };
 
 /* ---------- 啟動：還原上次的需求與房間 ---------- */
+let inviteCode=(new URLSearchParams(location.search).get('room')||'').replace(/\s+/g,'').toUpperCase();
+if(inviteCode){
+  // 把 ?room= 從網址拿掉，之後重新整理才不會一直被拉回這間房
+  try{history.replaceState(null,'',location.href.split(/[?#]/)[0]+location.hash)}catch(e){}
+  if(codeError(inviteCode)){note('⚠️ 邀請連結裡的房間代碼格式不對：'+inviteCode);inviteCode=''}
+}
 try{
   const s=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');
   if(s){
     if(Array.isArray(s.mine))mine=s.mine.filter(validItem);
     if(Array.isArray(s.offers))myOffers=s.offers.filter(o=>ITEM_NAMES.has(o.name));
     partner=s.partner||null;
-    if(s.code){code=s.code;enterRoom(s.code)}   // 上次在哪間房，就自動回去
+    // 上次在哪間房，就自動回去（點邀請連結進來、而且是別間房時，以邀請連結為準）
+    if(s.code&&(!inviteCode||inviteCode===s.code)){code=s.code;enterRoom(s.code)}
   }
 }catch(e){}
 
 $('verTag').textContent='・ v'+APP_VERSION;
+$('footVer').textContent='v'+APP_VERSION;
+if(inviteCode&&inviteCode!==code)enterRoom(inviteCode);   // 點邀請連結進來：直接加入
 render();renderTraitChips();renderPresets();renderMiniPick();
 fetch('https://ddragon.leagueoflegends.com/api/versions.json')
   .then(r=>r.json()).then(v=>{if(v&&v[0])VER=v[0]})
